@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'vektor-inc/vk-all-in-one-expansion-unit',
-        'pretty_version' => '9.124.0',
-        'version' => '9.124.0.0',
-        'reference' => '4f89dd9de81dc21e225f5c31d42a67972169ff8b',
+        'pretty_version' => '9.125.0',
+        'version' => '9.125.0.0',
+        'reference' => '0456c71281d5956693cf2cbb1e15584b36d9a7df',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -29,9 +29,9 @@
             'dev_requirement' => false,
         ),
         'vektor-inc/vk-all-in-one-expansion-unit' => array(
-            'pretty_version' => '9.124.0',
-            'version' => '9.124.0.0',
-            'reference' => '4f89dd9de81dc21e225f5c31d42a67972169ff8b',
+            'pretty_version' => '9.125.0',
+            'version' => '9.125.0.0',
+            'reference' => '0456c71281d5956693cf2cbb1e15584b36d9a7df',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
