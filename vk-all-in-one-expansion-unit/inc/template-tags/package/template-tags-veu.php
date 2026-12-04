@@ -53,7 +53,7 @@ function veu_common_options_validate( $input ) {
 	foreach ( $defaults as $key => $default_value ) {
 		// 'content_filter_state'　以外は true か false しか返ってこない
 		if ( $key != 'content_filter_state' ) {
-				// Unchecked checkboxes are not posted, so treat missing keys as false.
+				// チェックが外れたチェックボックスは送信されないため、未指定のキーは false として扱う。
 				$output[ $key ] = ( isset( $input[ $key ] ) ) ? esc_html( $input[ $key ] ) : false;
 		} else {
 				$output['content_filter_state'] = ( ! empty( $input['content_filter_state'] ) ) ? 'loop_end' : 'content';
@@ -73,7 +73,7 @@ if ( ! function_exists( 'veu_get_capability_required' ) ) {
 if ( ! function_exists( 'veu_get_systemlogo_html' ) ) {
 	function veu_get_systemlogo_html() {
 		$logo  = '<div class="logo_exUnit">';
-		$logo .= '<img src="' . apply_filters( 'vkExUnit_news_image_URL_small', VEU_DIRECTORY_URI . '/assets/images/head_logo_ExUnit.png' ) . '" alt="VK ExUnit" />';
+		$logo .= '<img src="' . apply_filters( 'vkExUnit_news_image_URL_small', veu_get_directory_uri( '/assets/images/head_logo_ExUnit.png' ) ) . '" alt="VK ExUnit" />';
 		$logo .= '</div>';
 		$logo  = apply_filters( 'veu_get_systemlogo_html', $logo );
 		return $logo;
@@ -139,7 +139,7 @@ if ( ! function_exists( 'veu_is_cta_active' ) ) {
 	}
 }
 
-require_once 'template-tags-veu-old.php';
+require_once __DIR__ . '/template-tags-veu-old.php';
 
 
 function veu_is_parent_metabox_display() {

@@ -5,14 +5,14 @@
  * @package vektor-inc/vk-admin
  * @license GPL-2.0+
  *
- * @version 0.8.1
+ * @version 0.8.3
  */
 
 namespace VektorInc\VK_Admin;
 
 class VkAdmin {
 
-	public static $version = '0.8.1';
+	public static $version = '0.8.3';
 
 	public static function init() {
 		$locale = ( is_admin() && function_exists( 'get_user_locale' ) ) ? get_user_locale() : get_locale();
@@ -120,6 +120,14 @@ class VkAdmin {
 	/*
 	get_admin_banner
 	/*--------------------------------------------------*/
+	/**
+	 * 管理画面に表示するバナーの HTML を返す。
+	 *
+	 * バナーの一覧は vk-admin-banners リポジトリの JSON から取得し、リンク先・画像の URL・代替テキストはエスケープしてから HTML に入れる。
+	 * リンク先・画像ファイル名・代替テキストのいずれかが文字列でないバナーは出力しない。
+	 *
+	 * @return string バナーの HTML（vk_admin_banner_html フィルターを通した値）.
+	 */
 	public static function get_admin_banner() {
 		$banner_html = '';
 		$dir_url     = plugin_dir_url( __FILE__ );
@@ -192,12 +200,17 @@ class VkAdmin {
 					if ( ! self::theme_exists( $product['slug'] ) ) {
 						if ( $lang === $product['language'] ) {
 
+							// リンク先・画像ファイル名・代替テキストが文字列でないバナーは読み飛ばす.
+							if ( ! is_string( $product['link_url'] ) || ! is_string( $product['image_file'] ) || ! is_string( $product['alt'] ) ) {
+								continue;
+							}
+
 							// プラグインの検索結果に飛ばす場合 URL を変換する必要がある
 							$product_url = true === $product['admin_url'] ? admin_url( $product['link_url'] ) : $product['link_url'];
 
 							// バナーを追加
-							$banner_html .= '<a href="' . $product_url . '" target="_blank" class="admin_banner">';
-							$banner_html .= '<img src="' . $img_base_url . $product['image_file'] . '" alt="' . $product['alt'] . '" />';
+							$banner_html .= '<a href="' . esc_url( $product_url ) . '" target="_blank" class="admin_banner">';
+							$banner_html .= '<img src="' . esc_url( $img_base_url . $product['image_file'] ) . '" alt="' . esc_attr( $product['alt'] ) . '" />';
 							$banner_html .= '</a>';
 						}
 					}
@@ -207,12 +220,17 @@ class VkAdmin {
 					if ( ! self::plugin_exists( $product['slug'] ) ) {
 						if ( $lang === $product['language'] ) {
 
+							// リンク先・画像ファイル名・代替テキストが文字列でないバナーは読み飛ばす.
+							if ( ! is_string( $product['link_url'] ) || ! is_string( $product['image_file'] ) || ! is_string( $product['alt'] ) ) {
+								continue;
+							}
+
 							// プラグインの検索結果に飛ばす場合 URL を変換する必要がある
 							$product_url = true === $product['admin_url'] ? admin_url( $product['link_url'] ) : $product['link_url'];
 
 							// バナーを追加
-							$banner_html .= '<a href="' . $product_url . '" target="_blank" class="admin_banner">';
-							$banner_html .= '<img src="' . $img_base_url . $product['image_file'] . '" alt="' . $product['alt'] . '" />';
+							$banner_html .= '<a href="' . esc_url( $product_url ) . '" target="_blank" class="admin_banner">';
+							$banner_html .= '<img src="' . esc_url( $img_base_url . $product['image_file'] ) . '" alt="' . esc_attr( $product['alt'] ) . '" />';
 							$banner_html .= '</a>';
 						}
 					}
@@ -222,7 +240,7 @@ class VkAdmin {
 
 		$banner_html .= '</div>';
 
-		$banner_html .= '<a href="//www.vektor-inc.co.jp" class="vektor_logo" target="_blank" class="admin_banner"><img src="' . $img_base_url . 'vektor_logo-2020.png" alt="Vektor,Inc." /></a>';
+		$banner_html .= '<a href="//www.vektor-inc.co.jp" class="vektor_logo" target="_blank" class="admin_banner"><img src="' . $img_base_url . 'vektor_logo-2026.png" alt="Vektor,Inc." /></a>';
 
 		$banner_html .= '</div>';
 
@@ -293,17 +311,39 @@ class VkAdmin {
 		<?php
 	}
 
+	/**
+	 * REST API から記事を取得し、指定したリストに記事へのリンクを追加する JavaScript を出力する。
+	 *
+	 * 呼び出し元は load_rest_api_js() で、その script 要素の中に出力する。
+	 * 取得した記事のリンク先とタイトルは、HTML として解釈させず、要素の属性と文字列として追加する。
+	 *
+	 * @param string $url       記事を取得する REST API の URL.
+	 * @param string $target_id 記事を追加する ul 要素の id.
+	 * @param bool   $data      日付を表示するかどうか.
+	 * @return void
+	 */
 	public static function get_posts_from_rest_api_js( $url, $target_id, $data = true ) {
 		?>
-		$.getJSON( "<?php echo $url ;?>",
+		$.getJSON( <?php echo wp_json_encode( esc_url_raw( $url ) ); ?>,
 		function(results) {
 			// 取得したJSONの内容をループする
 			$.each(results, function(i, item) {
+				// リンク先が http・https 以外の記事は追加しない
+				if ( ! /^https?:\/\//i.test( item.link ) ) {
+					return;
+				}
 				// 日付のデータを取得
 				var date = new Date(item.date_gmt);
 				var formate_date = date.toLocaleDateString();
+				// タイトルは、文字参照（&#8211; など）を文字に戻し、タグは取り除いて文字だけを扱う
+				var title = new DOMParser().parseFromString( item.title.rendered, 'text/html' ).documentElement.textContent;
 				// JSONの内容の要素を</ul>の前に出力する
-				$("ul#<?php echo esc_attr( $target_id ); ?>").append('<li><?php if ( $data ) { ?><span class="date">'+ formate_date +'</span><?php } ?><a href="' + item.link + '?rel=vkadmin" target="_blank">' + item.title.rendered + '</a></li>');
+				var $listItem = $( '<li>' );
+				<?php if ( $data ) { ?>
+				$listItem.append( $( '<span class="date">' ).text( formate_date ) );
+				<?php } ?>
+				$listItem.append( $( '<a target="_blank">' ).attr( 'href', item.link + '?rel=vkadmin' ).text( title ) );
+				$(<?php echo wp_json_encode( 'ul#' . $target_id ); ?>).append( $listItem );
 			});
 		});
 		<?php
@@ -422,11 +462,24 @@ class VkAdmin {
 	/*
 	admin _ page_frame
 	/*--------------------------------------------------*/
+	/**
+	 * 管理画面の設定ページの共通フレーム（ロゴ・ページタイトル・左メニュー・本文・右サイドバー）を出力する。
+	 *
+	 * ページタイトル・ロゴ・左メニューは HTML を受け取るため、wp_kses_post() で投稿本文と同じ許可タグ・属性だけを残して出力する。
+	 * esc_html() にするとタグが文字として表示され、ロゴ画像やメニューのリンクが壊れるため使わない。
+	 *
+	 * @param string   $get_page_title    ページタイトル（HTML 可）。空のときは見出しを出力しない.
+	 * @param callable $the_body_callback 本文エリアを出力するコールバック.
+	 * @param string   $get_logo_html     ロゴ部分の HTML.
+	 * @param string   $get_menu_html     左メニューの HTML（`<li>` 要素の並び）。column_3 のときだけ出力する.
+	 * @param string   $get_layout        レイアウト（'column_3' または 'column_2'）.
+	 * @return void
+	 */
 	public static function admin_page_frame( $get_page_title, $the_body_callback, $get_logo_html = '', $get_menu_html = '', $get_layout = 'column_3' ) {
 		?>
 		<div class="wrap vk_admin_page">
 			<?php if ( $get_layout == 'column_2' ) : ?>
-				<div class="pageLogo"><?php echo $get_logo_html; ?></div>
+				<div class="pageLogo"><?php echo wp_kses_post( $get_logo_html ); ?></div>
 				<?php if ( $get_page_title ) : ?>
 					<h1 class="page_title"><?php echo wp_kses_post( $get_page_title ); ?></h1>
 				<?php endif; ?>
@@ -453,13 +506,13 @@ class VkAdmin {
 					<?php if ( $get_layout == 'column_3' ) : ?>
 						<div id="adminContent_sub" class="scrTracking adminMain_sub">
 							<div class="adminMain_sub_inner">
-								<div class="pageLogo"><?php echo $get_logo_html; ?></div>
+								<div class="pageLogo"><?php echo wp_kses_post( $get_logo_html ); ?></div>
 								<?php if ( $get_page_title ) : ?>
 								<h2 class="page_title"><?php echo wp_kses_post( $get_page_title ); ?></h2>
 								<?php endif; ?>
 								<div class="vk_option_nav">
 									<ul>
-									<?php echo $get_menu_html; ?>
+									<?php echo wp_kses_post( $get_menu_html ); ?>
 									</ul>
 								</div>
 							</div>

@@ -5,7 +5,7 @@ Tags: Google Analytics, Related Posts, sitemap, Facebook Page Plugin, OG tags
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 9.125.0
+Stable tag: 9.126.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,15 @@ This plugin's share button icons (Facebook, X, Bluesky, Threads, Hatena Bookmark
 Full license texts are included in LICENSE-THIRD-PARTY.txt, bundled with this plugin.
 
 == Changelog ==
+
+= 9.126.0 =
+[ New Feature ] Added a "Disable Random Redirect" option, shown only on WordPress 7.2 or later, to stop the /random/ redirect to a random post.
+[ Bug Fix ][ Structured Data ] Fixed "&" and quotation marks in the site name, post title and author name being output as codes such as "&amp;" in the Article and WebSite structured data (JSON-LD). They are now output as the original characters.
+[ Bug Fix ][ Structured Data ] Fixed "&" in URLs being output as "&amp;" in the Article and WebSite structured data (JSON-LD), which search engines could read as a different URL.
+[ Bug Fix ][ Breadcrumb ] Update vektor-inc/vk-breadcrumb from 0.2.9 to 0.2.11, fixing "&" being output as `&amp;` in the breadcrumb structured data (JSON-LD)
+[ Bug Fix ][ Template Tags ] Fixed the page description (meta description and OGP) being only the page number, such as "[Page of 2] ", on page 2 and later of pages with no description (search results, 404 pages, or the front page when the tagline is empty). It is now left empty.
+[ Security Fix ] Update vektor-inc/vk-admin from 0.8.1 to 0.8.3. The logo and menu on the ExUnit settings page and the news and banners on the dashboard and settings page are now cleaned of unsafe content before output. The Vektor,Inc. logo under the banners is replaced with a new image.
+[ Security Fix ] Added escaping to the section output on the ExUnit Main Setting page.
 
 = 9.125.0 =
 [ New Feature ][ Title Tag ] Added an "Also reflect in the archive page heading" option to the Head Title setting on category, tag and custom taxonomy edit screens. When enabled, the archive page heading and og:title are replaced with the entered text.
